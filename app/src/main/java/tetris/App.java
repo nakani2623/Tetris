@@ -83,6 +83,7 @@ public class App extends Application {
     }
 
     private void startSinglePlayer(SinglePlayGameMode gameMode) {
+        window.setGameMode(gameMode);
         ScoreManager scoreManager;
         GarbageQueue garbageQueue = null;
         switch (gameMode) {
@@ -120,6 +121,7 @@ public class App extends Application {
     @Override 
     public void stop() {
         stopReplayTimer();
+        window.dispose();
         controller.dispose();
         keyBinds.save();
     }
