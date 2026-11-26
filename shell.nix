@@ -1,7 +1,6 @@
-{ pkgs ? import (builtins.fetchTarball {
-    url = "https://github.com/NixOS/nixpkgs/archive/2074cc672349f14240fb7ea90d509e0b643e9dd4.tar.gz";
-    sha256 = "0x2cbp7qi17ll07dlns0bq6401r6563bvkv3bqvd6lia5ai5hj0k";
-  }) {} }:
+{ pkgs ? import (builtins.fetchTarball
+  "https://github.com/NixOS/nixpkgs/archive/nixos-unstable.tar.gz"
+) {} }:
 
 let
   libs = with pkgs; [
@@ -14,11 +13,10 @@ let
 in
 pkgs.mkShell {
   packages = with pkgs; [
+    temurin-bin-26
   ] ++ libs;
-
+  JAVA_HOME = pkgs.temurin-bin-26.home;
   shellHook = ''
-    export JAVA_HOME=/usr/lib/jvm/java-26-jdk
-    export PATH="$JAVA_HOME/bin:$PATH"
     export LD_LIBRARY_PATH="${pkgs.lib.makeLibraryPath libs}:$LD_LIBRARY_PATH"
   '';
   
