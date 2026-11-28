@@ -25,7 +25,6 @@ import tetris.engine.observers.BoardDisplayManager;
 import tetris.engine.observers.HoldDisplayManager;
 import tetris.engine.observers.NextQueueDisplayManager;
 import tetris.engine.observers.SpinClearDisplayManager;
-import tetris.engine.observers.StatsDisplayManager;
 import tetris.engine.score.CheeseSprintScore;
 import tetris.engine.score.ScoreManager;
 import tetris.engine.score.SprintScore;
@@ -108,7 +107,6 @@ public class App extends Application {
         // engine.getScoreManager().dispose();
         engine.setGarbageQueue(garbageQueue);
         engine.setScoreManager(scoreManager);
-        new StatsDisplayManager(engine.getStats(), window.getScorePane());
         new SpinClearDisplayManager(engine.getStats(), window.getSpinClearPane());
         new BoardDisplayManager(engine.getBoard(), window.getBoardPane());
         new HoldDisplayManager(engine, window.getHoldPane());   

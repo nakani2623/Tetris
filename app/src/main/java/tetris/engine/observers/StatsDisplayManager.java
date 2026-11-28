@@ -1,27 +1,38 @@
 package tetris.engine.observers;
 
-import javafx.application.Platform;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
+import javafx.util.Duration;
 import tetris.engine.score.Stats;
-import tetris.engine.score.scoreEvent.LockEvent;
 import tetris.graphics.gameActive.ScorePane;
 
-public class StatsDisplayManager implements ScoreObserver {
+/** Polls statistics for display. Lifecycle methods run on the JavaFX thread. */
+public class StatsDisplayManager {
     private final Stats stats;
     private final ScorePane panel;
+    private final Timeline refreshTimer;
 
     public StatsDisplayManager(Stats stats, ScorePane panel) {
         this.stats = stats;
         this.panel = panel;
-        stats.addObserver(this);
+        refreshTimer = new Timeline(new KeyFrame(Duration.millis(100), event -> refresh()));
+        refreshTimer.setCycleCount(Timeline.INDEFINITE);
     }
 
-    @Override
-    public void update(LockEvent event) {
+    public void start() {
+        refresh();
+        refreshTimer.playFromStart();
+    }
+
+    public void stop() {
+        refreshTimer.stop();
+    }
+
+    public void refresh() {
         double elapsed = stats.getElapsedSecond();
-        double pps = stats.getPPS();
-        Platform.runLater(() -> {
-            panel.updateTime(elapsed);
-            panel.updatePPS(pps);
-        });
+        // Stats currently divides by whole seconds; avoid division by zero at startup.
+        double pps = elapsed > 0 ? stats.getPPS() : 0;
+        panel.updateTime(elapsed);
+        panel.updatePPS(pps);
     }
 }
