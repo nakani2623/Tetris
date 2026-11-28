@@ -1,41 +1,27 @@
 package tetris.engine.observers;
 
-
 import javafx.application.Platform;
-import tetris.engine.score.ScoreManager;
-import tetris.engine.score.scoreEvent.ScoreEvent;
-import tetris.engine.score.scoreEvent.StatsEvent;
+import tetris.engine.score.Stats;
+import tetris.engine.score.scoreEvent.LockEvent;
 import tetris.graphics.gameActive.ScorePane;
 
 public class StatsDisplayManager implements ScoreObserver {
-    private final ScoreManager score;
+    private final Stats stats;
     private final ScorePane panel;
 
-
-    public StatsDisplayManager(ScoreManager scoreManager, ScorePane panel) {
-        this.score = scoreManager;
+    public StatsDisplayManager(Stats stats, ScorePane panel) {
+        this.stats = stats;
         this.panel = panel;
-        score.addObserver(this);
-        // score UI rarely needs 60Hz; consider 100–500ms
+        stats.addObserver(this);
     }
 
     @Override
-    public void update(ScoreEvent event) {
-        if (!(event instanceof StatsEvent))   return;
-        // if (!(score instanceof ZenScore score) || !(score instanceof SprintScore score)) return;
-
-        // Read engine state (must be thread-safe!)
-        double elapsed = score.getElapsedTime();
-        // double points = score.getScore();
-        double pps = score.getPiecesPerSecond();
-
-        // Update UI on JavaFX thread
+    public void update(LockEvent event) {
+        double elapsed = stats.getElapsedSecond();
+        double pps = stats.getPPS();
         Platform.runLater(() -> {
             panel.updateTime(elapsed);
-            // panel.updateScore(points);
             panel.updatePPS(pps);
         });
-
     }
 }
-

@@ -1,19 +1,17 @@
 package tetris.engine.observers;
 
-import tetris.engine.score.ScoreManager;
-import tetris.engine.score.scoreEvent.ScoreEvent;
-import tetris.engine.score.scoreEvent.SpinClearEvent;
+import tetris.engine.score.Stats;
+import tetris.engine.score.scoreEvent.LockEvent;
 import tetris.graphics.gameActive.SpinClearPane;
 
 public class SpinClearDisplayManager implements ScoreObserver {
     private SpinClearPane panel;
-    public SpinClearDisplayManager(ScoreManager scoreManager, SpinClearPane panel) {
+    public SpinClearDisplayManager(Stats stats, SpinClearPane panel) {
         this.panel = panel;
-        scoreManager.addObserver(this);
+        stats.addObserver(this);
         // score UI rarely needs 60Hz; consider 100–500ms
     }
-    public void update(ScoreEvent e) {
-        if (!(e instanceof SpinClearEvent event)) return;
-        panel.update(event);
+    public void update(LockEvent e) {
+        panel.update(e);
     }
 }

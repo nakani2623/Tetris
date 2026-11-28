@@ -1,5 +1,6 @@
 package tetris.engine.score;
 
+import tetris.engine.score.scoreEvent.LockEvent;
 import tetris.engine.type.LineClearResult;
 
 public class CheeseSprintScore extends SprintScore {
@@ -8,8 +9,8 @@ public class CheeseSprintScore extends SprintScore {
     }
 
     @Override
-    public void onLock(LineClearResult result) {
-        totalLinesCleared += result.garbageLinesCleared();
-        piecesPlaced++;
+    public void onLock(LockEvent event) {
+        LineClearResult result = event.lineClear();
+        goalLines += result.garbageLinesCleared();
     }
 }
