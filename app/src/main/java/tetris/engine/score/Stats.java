@@ -2,7 +2,6 @@ package tetris.engine.score;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 import tetris.engine.observers.ScoreObserver;
 import tetris.engine.score.scoreEvent.LockEvent;
@@ -23,12 +22,16 @@ public class Stats {
         return System.nanoTime() - startTime;
     }
 
-    public long getElapsedSecond() {
-        return TimeUnit.NANOSECONDS.toSeconds(getElapsedNano());
+    public double getElapsedSecond() {
+        return getElapsedNano() / 1_000_000_000.0;
     }
 
     public double getPPS() {
-        return  numPiece / getElapsedSecond();
+        double elapsedSecond = getElapsedSecond();
+        if (elapsedSecond == 0) {
+            return 0;
+        }
+        return  numPiece / elapsedSecond;
     }
 
     public int getNumLineClear() {
