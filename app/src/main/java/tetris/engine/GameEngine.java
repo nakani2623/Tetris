@@ -83,6 +83,7 @@ public class GameEngine implements Observable {
 //  ╚══════╝   ╚═╝   ╚═╝  ╚═╝╚═╝  ╚═╝   ╚═╝
     public void start() {
         started = true;
+        spinBeforeLock = SpinState.NOT_SPIN;
 
         if (autoMoveScheduler != null) 
             autoMoveScheduler.start();
@@ -297,6 +298,8 @@ public class GameEngine implements Observable {
         if (garbageQueue != null) {
             garbageQueue.onLock(clearResult);
         }
+
+        spinBeforeLock = SpinState.NOT_SPIN;
 
         spawn();
     }
