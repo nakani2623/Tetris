@@ -38,8 +38,13 @@ public class Stats {
         return numLineClear;
     }
 
+    public int getNumGarbageClear() {
+        return numGarbageClear;
+    }
+
     private void reset() {
         numLineClear = 0;
+        numGarbageClear = 0;
         numPiece = 0;
     }
 
@@ -51,6 +56,7 @@ public class Stats {
     public void onLock(LockEvent lockEvent) {
         LineClearResult result = lockEvent.lineClear();
         numLineClear += result.totalLinesCleared();
+        numGarbageClear += result.garbageLinesCleared();
         numPiece++;
 
         notifyObservers(lockEvent);

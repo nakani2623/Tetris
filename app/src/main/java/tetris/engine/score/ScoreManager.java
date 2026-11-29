@@ -11,7 +11,7 @@ public abstract class ScoreManager {
 
     public ScoreManager() {}
 
-    public abstract void onLock(LockEvent lockEvent);
+    public void onLock(LockEvent lockEvent) {}
 
     public abstract boolean haveAchievedGoal();
 
