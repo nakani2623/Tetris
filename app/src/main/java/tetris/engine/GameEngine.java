@@ -13,6 +13,8 @@ import tetris.engine.piece.Tetromino;
 import tetris.engine.rotator.Rotator;
 import tetris.engine.rotator.SuperRotator;
 import tetris.engine.score.ScoreManager;
+import tetris.engine.score.Stats;
+import tetris.engine.score.scoreEvent.LockEvent;
 import tetris.engine.spinDetecter.AllMiniDetecter;
 import tetris.engine.spinDetecter.SpinDetecter;
 import tetris.engine.type.Direction;
@@ -25,12 +27,15 @@ public class GameEngine implements Observable {
     // low level module references
     private ScoreManager scoreManager;
     private Board board;
-    private SpinDetecter spinDetecter; 
     private Rotator rotator;
     private NextQueue nextQueue;
-    private AutoMoveScheduler autoMoveScheduler;
     private GarbageQueue garbageQueue;
-    // private HoldManager holdManager;
+
+    private SpinDetecter spinDetecter; 
+    private SpinState spinBeforeLock;
+    private Stats stats;
+
+    private AutoMoveScheduler autoMoveScheduler;
 
     // hold
     private TetrominoType holdTetrominoType;
@@ -54,11 +59,10 @@ public class GameEngine implements Observable {
         observers = new ArrayList<>();
 
         // default components behaviour
-        listener = () -> {};
         spinDetecter = new AllMiniDetecter();
         rotator = new SuperRotator();
         nextQueue = new NextQueue();
-        // holdManager = new HoldManager();
+        stats = new Stats();
     }
 
     public GameEngine(int width, int height) {
@@ -79,16 +83,17 @@ public class GameEngine implements Observable {
 //  ╚══════╝   ╚═╝   ╚═╝  ╚═╝╚═╝  ╚═╝   ╚═╝
     public void start() {
         started = true;
-        spawn();
-        if (!started)
-            return;
+        spinBeforeLock = SpinState.NOT_SPIN;
 
         if (autoMoveScheduler != null) 
             autoMoveScheduler.start();
-        if (scoreManager != null)
-            scoreManager.onStart();
         if (garbageQueue != null)
             garbageQueue.onRoundStart();
+        if (scoreManager != null)
+            scoreManager.setStats(stats);
+
+        stats.start();
+        spawn();
     }
 
     /** Starts the game with a fresh piece sequence for the given seed. */
@@ -107,7 +112,6 @@ public class GameEngine implements Observable {
     public void reset() {
         resetLockPolicy();
         if (autoMoveScheduler != null) autoMoveScheduler.reset();
-        if (scoreManager != null) scoreManager.reset();
         board.reset();
         nextQueue.reset();
         holdTetrominoType = null;
@@ -123,9 +127,6 @@ public class GameEngine implements Observable {
     public void stop() {
         started = false;
         resetLockPolicy();
-        if (scoreManager != null) {
-            scoreManager.stop();
-        }
 
         if (autoMoveScheduler != null) {
             autoMoveScheduler.stop();
@@ -243,11 +244,11 @@ public class GameEngine implements Observable {
         }
         if (autoMoveScheduler != null) autoMoveScheduler.onOperate();
         // detect spin
-        SpinState currSpinState = spinDetecter.detectSpin(board);
+        spinBeforeLock = spinDetecter.detectSpin(board);
 
-        // score manager handle spin event
-        if (scoreManager != null) 
-            scoreManager.onSpin(currSpinState, board.getcurrentTetromino().type);
+        // // score manager handle spin event
+        // if (scoreManager != null) 
+        //     scoreManager.onSpin(currSpinState, board.getcurrentTetromino().type);
 
         // check lock timer
         checkLanded();
@@ -284,16 +285,21 @@ public class GameEngine implements Observable {
 //  ╚══════╝ ╚═════╝  ╚═════╝╚═╝  ╚═╝
 //          ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
     void lock() {
+        Tetromino lastTetromino = board.getcurrentTetromino().deepCopy();
         resetLockPolicy();
         board.onLock();
 
         LineClearResult clearResult = board.clearCompleted();
+        LockEvent lockEvent = new LockEvent(clearResult, spinBeforeLock, lastTetromino.type);
+        stats.onLock(lockEvent);
         if (scoreManager != null) {
-            scoreManager.onLock(clearResult);
+            scoreManager.onLock(lockEvent);
         }
         if (garbageQueue != null) {
             garbageQueue.onLock(clearResult);
         }
+
+        spinBeforeLock = SpinState.NOT_SPIN;
 
         spawn();
     }
@@ -346,10 +352,6 @@ public class GameEngine implements Observable {
         started = false;
         setLockPolicy(null);
         setAutoMoveScheduler(null);
-        if (scoreManager != null) {
-            scoreManager.dispose();
-            scoreManager = null;
-        }
     }
 
     public ScoreManager getScoreManager() {
@@ -378,6 +380,10 @@ public class GameEngine implements Observable {
         this.listener = listener;
     }
 
+    public Stats getStats() {
+        return this.stats;
+    }
+
     public void setGarbageQueue(GarbageQueue queue) {
         garbageQueue = queue;
     }
@@ -399,10 +405,6 @@ public class GameEngine implements Observable {
     }
 
     public void setScoreManager(ScoreManager scoreManager) {
-        if (this.scoreManager != null) {
-            this.scoreManager.dispose();
-        }
-        
         this.scoreManager = scoreManager;
     }
 

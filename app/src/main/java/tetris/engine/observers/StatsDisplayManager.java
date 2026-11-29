@@ -1,41 +1,38 @@
 package tetris.engine.observers;
 
-
-import javafx.application.Platform;
-import tetris.engine.score.ScoreManager;
-import tetris.engine.score.scoreEvent.ScoreEvent;
-import tetris.engine.score.scoreEvent.StatsEvent;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
+import javafx.util.Duration;
+import tetris.engine.score.Stats;
 import tetris.graphics.gameActive.ScorePane;
 
-public class StatsDisplayManager implements ScoreObserver {
-    private final ScoreManager score;
+/** Polls statistics for display. Lifecycle methods run on the JavaFX thread. */
+public class StatsDisplayManager {
+    private final Stats stats;
     private final ScorePane panel;
+    private final Timeline refreshTimer;
 
-
-    public StatsDisplayManager(ScoreManager scoreManager, ScorePane panel) {
-        this.score = scoreManager;
+    public StatsDisplayManager(Stats stats, ScorePane panel) {
+        this.stats = stats;
         this.panel = panel;
-        score.addObserver(this);
-        // score UI rarely needs 60Hz; consider 100–500ms
+        refreshTimer = new Timeline(new KeyFrame(Duration.millis(100), event -> refresh()));
+        refreshTimer.setCycleCount(Timeline.INDEFINITE);
     }
 
-    @Override
-    public void update(ScoreEvent event) {
-        if (!(event instanceof StatsEvent))   return;
-        // if (!(score instanceof ZenScore score) || !(score instanceof SprintScore score)) return;
+    public void start() {
+        refresh();
+        refreshTimer.playFromStart();
+    }
 
-        // Read engine state (must be thread-safe!)
-        double elapsed = score.getElapsedTime();
-        // double points = score.getScore();
-        double pps = score.getPiecesPerSecond();
+    public void stop() {
+        refreshTimer.stop();
+    }
 
-        // Update UI on JavaFX thread
-        Platform.runLater(() -> {
-            panel.updateTime(elapsed);
-            // panel.updateScore(points);
-            panel.updatePPS(pps);
-        });
-
+    public void refresh() {
+        double elapsed = stats.getElapsedSecond();
+        // Stats currently divides by whole seconds; avoid division by zero at startup.
+        double pps = elapsed > 0 ? stats.getPPS() : 0;
+        panel.updateTime(elapsed);
+        panel.updatePPS(pps);
     }
 }
-

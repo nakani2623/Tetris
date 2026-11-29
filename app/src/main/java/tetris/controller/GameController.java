@@ -13,6 +13,7 @@ import java.util.concurrent.TimeUnit;
 import tetris.ReplayRecorder;
 import tetris.controller.dispatch.MainThreadDispatcher;
 import tetris.engine.GameEngine;
+import tetris.engine.observers.StatsDisplayManager;
 import tetris.engine.type.Direction;
 import tetris.engine.type.GameState;
 import tetris.engine.type.Rotation;
@@ -27,6 +28,7 @@ public class GameController implements GameOverListener {
     private GameEngine engine;
     private GameWindow window;
     private MainThreadDispatcher dispatcher;
+    private final StatsDisplayManager statsDisplayManager;
 
     private ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
     private Map<GameKey, ScheduledFuture<?>> scheduledDASMoves = new HashMap<GameKey, ScheduledFuture<?>>();
@@ -42,6 +44,7 @@ public class GameController implements GameOverListener {
         this.engine = engine;
         this.window = window;
         this.dispatcher = dispatcher;
+        this.statsDisplayManager = new StatsDisplayManager(engine.getStats(), window.getScorePane());
     }
 
     public void start() {
@@ -57,6 +60,8 @@ public class GameController implements GameOverListener {
         gameState = GameState.active;
         engine.start(seed);
         window.showGame();
+        if (gameState == GameState.active)
+            statsDisplayManager.start();
     }
 
     public void restart() {
@@ -77,6 +82,8 @@ public class GameController implements GameOverListener {
         gameState = GameState.ended;
         clearDAS();
         engine.stop();
+        statsDisplayManager.stop();
+        statsDisplayManager.refresh();
         window.onReplayFinished();
     }
     
@@ -88,6 +95,7 @@ public class GameController implements GameOverListener {
     }
 
     private void reset() {
+        statsDisplayManager.stop();
         if (recorder != null)
             recorder.stop();
         clearDAS();
@@ -181,6 +189,7 @@ public class GameController implements GameOverListener {
     }
     
     public void dispose() {
+        statsDisplayManager.stop();
         clearDAS();
         scheduler.shutdown();
         engine.dispose();
@@ -188,6 +197,8 @@ public class GameController implements GameOverListener {
 
     @Override 
     public void onGameOver() {
+        statsDisplayManager.stop();
+        statsDisplayManager.refresh();
         gameState = GameState.ended;
         clearDAS();
 
