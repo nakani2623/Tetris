@@ -2,7 +2,8 @@ package tetris.graphics;
 
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.layout.Pane;
+import javafx.scene.layout.StackPane;
+import tetris.engine.type.SinglePlayGameMode;
 import javafx.stage.Stage;
 import tetris.controller.input.KeyBinds;
 import tetris.graphics.configPage.ConfigPane;
@@ -18,14 +19,21 @@ import tetris.graphics.gameActive.SpinClearPane;
  */
 public class GameWindow {
     private final GamePane gamePane = new GamePane();
-    private final MenuPane menuPane = new MenuPane();
-    private final SinglePlayerPane singlePlayerPane = new SinglePlayerPane();
+    private final MenuPane menuPane;
+    private final SinglePlayerPane singlePlayerPane;
     private final ConfigPane configPane ;
     private final Scene scene;
+    private final VideoBackground background = new VideoBackground();
+    private final StackPane root = new StackPane(background);
+    private SinglePlayGameMode gameMode = SinglePlayGameMode.SPRINT;
 
     public GameWindow(KeyBinds keyBinds) {
-        Pane initialPane = new Pane();
-        scene = new Scene(initialPane, 640, 480);
+        menuPane = new MenuPane(keyBinds);
+        singlePlayerPane = new SinglePlayerPane(keyBinds);
+        scene = new Scene(root, 640, 480);
+        scene.getStylesheets().add(
+                getClass().getResource("/styles/theme.css").toExternalForm()
+        );
         menuPane.setOnConfig(this::showConfig);
         menuPane.setOnSinglePlayer(this::showSinglePlayer);
         singlePlayerPane.setOnReturnMenu(this::showMenu);
@@ -35,23 +43,28 @@ public class GameWindow {
 
     public void execute(Stage stage) {
         stage.setScene(scene);
+        stage.setFullScreen(true);
         stage.show();
     }
 
     public void showGame() {
-        showContent(gamePane);
+        showContent(gamePane, switch (gameMode) {
+            case SPRINT -> "/video/sprint_bg.mp4";
+            case CHEESE_SPRINT -> "/video/cheese_sprint_bg.mp4";
+            case ZEN -> "/video/zen_bg.mp4";
+        });
     }
 
     public void showMenu() {
-        showContent(menuPane);
+        showContent(menuPane, "/video/main_menu_bg.mp4");
     }
 
     public void showSinglePlayer() {
-        showContent(singlePlayerPane);
+        showContent(singlePlayerPane, "/video/mode_select_bg.mp4");
     }
 
     public void showConfig() {
-        showContent(configPane);
+        showContent(configPane, null);
     }
 
     public Scene getScene() {
@@ -78,8 +91,17 @@ public class GameWindow {
         return gamePane.getNextQueuePane();
     }
 
-    private void showContent(Parent content) {
-        scene.setRoot(content);
+    private void showContent(Parent content, String video) {
+        background.showVideo(video);
+        root.getChildren().setAll(background, content);
+    }
+
+    public void setGameMode(SinglePlayGameMode mode) {
+        gameMode = mode;
+    }
+
+    public void dispose() {
+        background.dispose();
     }
 
     public void setOnSprint(Runnable action) {

@@ -1,5 +1,6 @@
 package tetris.graphics;
 
+import tetris.controller.input.KeyBinds;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -13,14 +14,21 @@ public class SinglePlayerPane extends StackPane {
     private Button cheeseSprintButton;
     private Button returnButton;
     private Button zenButton;
-    public SinglePlayerPane() {
+    public SinglePlayerPane(KeyBinds bindings) {
         Label title = new Label("Single player");
-        sprintButton = new Button("Sprint mode");
-        cheeseSprintButton = new Button("Cheese sprint");
-        returnButton = new Button("Return to Menu");
-        zenButton = new Button("Zen mode");
+        title.getStyleClass().add("menu-title");
+        sprintButton = new Button("Sprint");
+        cheeseSprintButton = new Button("Cheese \nsprint");
+        returnButton = new Button("Return\n to\n  Menu");
+        zenButton = new Button("Zen");
 
-        VBox content = new VBox(title, sprintButton, cheeseSprintButton, zenButton, returnButton);
+        MenuOptionBar menuBar = new MenuOptionBar(bindings, returnButton::fire, sprintButton, cheeseSprintButton, zenButton, returnButton);
+        sprintButton.getStyleClass().addAll("menu-option", "tetromino-j");
+        cheeseSprintButton.getStyleClass().addAll("menu-option", "tetromino-o");
+        zenButton.getStyleClass().addAll("menu-option", "tetromino-s");
+        returnButton.getStyleClass().addAll("menu-option", "tetromino-l");
+
+        VBox content = new VBox(title, menuBar);
         this.getChildren().add(content);
 
         content.setAlignment(Pos.TOP_CENTER);
